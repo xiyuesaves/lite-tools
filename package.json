@@ -30,7 +30,7 @@
     "check:types": "tsc --build --emitDeclarationOnly"
   },
   "keywords": [],
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
   "devDependencies": {
     "@qwqnt/types": "git+https://github.com/qwqnt-community/types.git",
     "@types/adm-zip": "^0.5.7",
@@ -41,10 +41,11 @@
     "esbuild": "^0.25.8",
     "sass": "^1.89.2",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vue": "^3.5.45"
   },
   "dependencies": {
-    "undici": "^7.24.5",
-    "lit": "^3.3.2"
+    "lit": "^3.3.2",
+    "undici": "^7.24.5"
   }
 }
