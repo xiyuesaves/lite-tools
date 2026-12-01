@@ -1,5 +1,6 @@
 import { createLogger } from "@/renderer/utils/createLogger";
 import { waitForInstance } from "@/renderer/utils/domWaitFor";
+import { updateComponentList } from "@/renderer/utils/updateComponentList";
 
 const log = createLogger("captureAIO");
 
@@ -45,14 +46,17 @@ class AioStore {
   async setupCaptureAIO(): Promise<void> {
     try {
       log("开始初始化");
-      const { value: aioStore } = await waitForInstance(".aio.vue-component", "proxy.commonAioStore", 30000);
+      const { value: aioStore } = await waitForInstance(".aio.vue-component", "proxy.commonAioStore", 5000);
       this.handleCurAioData(aioStore);
       this.status = InitStatus.Initialized;
       this.resolveReady();
-      log("初始化完成", this.curAioData);
+      log("初始化完成，捕获到Aio实例");
       return;
     } catch (err) {
-      log("初始化失败，获取Aio数据时出错");
+      log("初始化失败，正在重试");
+      // 更新VUE实例列表
+      updateComponentList();
+      await this.setupCaptureAIO();
     }
   }
 
