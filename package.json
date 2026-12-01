@@ -25,7 +25,6 @@
   "main": "./dist/main/index.js",
   "scripts": {
     "build": "ts-node -P ./scripts/tsconfig.json scripts/build.ts",
-    "build:alpha": "ts-node -P ./scripts/tsconfig.json scripts/build.ts --alpha",
     "dev": "ts-node -P ./scripts/tsconfig.json scripts/build.ts --watch",
     "check:types": "tsc --build --emitDeclarationOnly"
   },

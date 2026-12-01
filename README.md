@@ -47,12 +47,6 @@ pnpm install
 pnpm run build
 ```
 
-如果是 alpha 版本构建，可使用：
-
-```bash
-pnpm run build:alpha
-```
-
 ## 使用说明
 
 - 打开设置，进入 `轻量工具箱`

@@ -7,7 +7,6 @@ import * as sass from "sass";
 import AdmZip from "adm-zip";
 
 const isDev = process.argv.includes("--watch");
-const isAlpha = process.argv.includes("--alpha");
 
 const SCSS_SRC_DIR = "./src/renderer/scss";
 const OUT_CSS_DIR = "./dist/css";
@@ -52,7 +51,6 @@ const baseConfig: BuildOptions = {
   assetNames: "assets/[name]-[hash]",
   define: {
     __DEV__: isDev.toString(),
-    __ALPHA__: isAlpha.toString(),
     __VERSION__: `"${packageJson.version}"`,
     __BUILD_DATE__: `"${new Date().toLocaleDateString("zh-CN", { hour12: false })}"`,
   },
@@ -231,7 +229,7 @@ async function runBuild() {
   } else {
     try {
       const version = getVersionTag();
-      console.log(`Starting build ${isAlpha ? "alpha" : "release"} version: ${version}`);
+      console.log(version ? `Starting build version: ${version}` : "No version tag on current commit. Building without packaging...");
       compileAllScss();
       await Promise.all(
         builds.map(async ({ config, watchHtml }) => {
