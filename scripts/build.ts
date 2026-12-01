@@ -154,6 +154,20 @@ const builds: { config: BuildOptions; watchHtml?: string }[] = [
   },
 ];
 
+if (isDev) {
+  builds.push({
+    config: {
+      ...baseConfig,
+      platform: "browser",
+      target: "es2022",
+      format: "iife",
+      tsconfig: "src/renderer/tsconfig.json",
+      entryPoints: ["src/renderer/index.dev.ts"],
+      outfile: "dist/renderer/index.dev.js",
+    },
+  });
+}
+
 // 构建 HTML 的辅助函数
 function processHtml(srcPath: string, outPath: string) {
   const html = readFileSync(srcPath, "utf-8");
@@ -203,6 +217,12 @@ function watchScss() {
 
 // 批量构建
 async function runBuild() {
+  const rendererEntry = isDev ? "./dist/renderer/index.dev.js" : "./dist/renderer/index.qwq.js";
+  if (packageJson.qwqnt.inject.renderer !== rendererEntry) {
+    packageJson.qwqnt.inject.renderer = rendererEntry;
+    writeFileSync("package.json", JSON.stringify(packageJson, null, 2) + "\n", "utf-8");
+  }
+
   if (isDev) {
     console.log("Starting development build...");
     compileAllScss();
@@ -233,13 +253,19 @@ async function runBuild() {
       compileAllScss();
       await Promise.all(
         builds.map(async ({ config, watchHtml }) => {
-          // 改写为构建版本号
-          config.define!.__VERSION__ = `"v${version}"`;
+          if (version) {
+            config.define!.__VERSION__ = `"v${version}"`;
+          }
 
           await build(config);
           if (watchHtml) processHtml(watchHtml, config.outfile!.replace(/\.js$/, ".html"));
         }),
       );
+      if (!version) {
+        console.log("Build completed successfully. Skipped version updates and ZIP packaging.");
+        return;
+      }
+
       const zip = new AdmZip();
       zip.addLocalFolder("dist/css", "dist/css");
       zip.addLocalFolder("dist/main", "dist/main");
@@ -259,7 +285,7 @@ async function runBuild() {
   }
 }
 
-function getVersionTag() {
+function getVersionTag(): string | undefined {
   try {
     const tag = execSync("git describe --tags --exact-match", {
       encoding: "utf-8",
@@ -267,12 +293,9 @@ function getVersionTag() {
     })
       .trim()
       .replace(/^v/, "");
-    if (!/^v?\d+\.\d+\.\d+/.test(tag)) {
-      throw new Error("Invalid version tag");
-    }
-    return tag;
+    return /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(tag) ? tag : undefined;
   } catch {
-    throw new Error("Not found version tag");
+    return undefined;
   }
 }
 

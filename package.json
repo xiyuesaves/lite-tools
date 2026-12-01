@@ -7,7 +7,7 @@
   "qwqnt": {
     "name": "轻量工具箱",
     "inject": {
-      "renderer": "./dist/renderer/index.qwq.js",
+      "renderer": "./dist/renderer/index.dev.js",
       "preload": "./dist/preload/index.js"
     },
     "dependencies": {
