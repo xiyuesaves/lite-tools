@@ -7,16 +7,19 @@ class StyleManager {
     const cssPath = resolvePath(join(this.basePath, `${cssName}.css`));
     const ltCssName = CSS.escape(cssName);
     // 不重复添加样式
-    if (document.querySelector(`link[data-lt-css-name="${CSS.escape(cssName)}"]`)) {
+    if (document.querySelector(`link[data-lt-css-name="${ltCssName}"]`)) {
       return;
     }
     if (await this.checkFile(cssPath)) {
       const style = document.createElement("link");
+      const { promise, resolve } = Promise.withResolvers();
+      style.onload = resolve;
       style.rel = "stylesheet";
       style.type = "text/css";
       style.href = cssPath;
       style.dataset.ltCssName = ltCssName;
       document.head.appendChild(style);
+      await promise;
       if (__DEV__) {
         const currentStyle = await this.getFile(`${cssPath}?t=${Date.now()}`);
         this.loopCheck(currentStyle, style, cssPath);

@@ -13,9 +13,9 @@ const log = createLogger("renderer");
 log("start");
 
 export async function main() {
-  styleManager.inject("global");
   const hash = await getHash();
   log("hash Update", hash);
+  await styleManager.inject("global");
   switch (hash) {
     case "#/main/message":
       await toastManager.setup();

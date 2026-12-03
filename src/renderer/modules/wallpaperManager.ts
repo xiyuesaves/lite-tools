@@ -25,7 +25,7 @@ class WallpaperManager {
 
     if (configStore.value.interface.wallpaper.enabled) {
       this.updateWallpaperEffects();
-      styleManager.inject("wallpaper");
+      await styleManager.inject("wallpaper");
       document.body.classList.add("lt-wallpaper");
     }
 

@@ -18,8 +18,8 @@ const log = createLogger("settings");
 const STICKER_SORT_ITEM_SELECTOR = ".drag-list-item";
 
 async function initSettingView(view: HTMLDivElement) {
-  styleManager.inject("settings");
-  styleManager.inject("GitHubMarkdownMini");
+  await styleManager.inject("settings");
+  await styleManager.inject("GitHubMarkdownMini");
   await configStore.ready;
   await toastManager.setup();
   const config = configStore.value;
@@ -238,18 +238,20 @@ function createTransparentDragImage() {
 }
 
 function sortStickerPacks(stickerPacks: StickerPack[]) {
-  return [...stickerPacks].sort((a, b) => {
-    if (a.index !== b.index) {
-      return a.index - b.index;
-    }
+  return [...stickerPacks]
+    .sort((a, b) => {
+      if (a.index !== b.index) {
+        return a.index - b.index;
+      }
 
-    const labelCompare = a.label.localeCompare(b.label);
-    if (labelCompare !== 0) {
-      return labelCompare;
-    }
+      const labelCompare = a.label.localeCompare(b.label);
+      if (labelCompare !== 0) {
+        return labelCompare;
+      }
 
-    return a.dirPath.localeCompare(b.dirPath);
-  }).filter(item => item.index >= 0)
+      return a.dirPath.localeCompare(b.dirPath);
+    })
+    .filter((item) => item.index >= 0);
 }
 
 function getStickerSortInsertTarget(
