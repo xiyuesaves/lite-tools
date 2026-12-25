@@ -49,8 +49,15 @@
 
 // 插槽样式
 .lt-slot {
-  user-select: none;
   -webkit-user-drag: none;
+  .lt-spacer,
+  .lt-float {
+    & > * {
+      &::after {
+        content: attr(data-content);
+      }
+    }
+  }
   // 图片插槽
   &.embed-image {
     position: absolute;
@@ -60,7 +67,6 @@
     overflow: hidden;
     font-size: 12px;
     line-height: 14px;
-    pointer-events: none;
     z-index: 10;
     &.f-show {
       .lt-time {
@@ -86,7 +92,6 @@
         color: var(--lt-slot-outside-text-color);
         white-space: nowrap;
       }
-
       .lt-time {
         display: none;
       }
@@ -101,8 +106,6 @@
     font-size: 12px;
     line-height: 11px;
     width: auto;
-    user-select: none;
-    pointer-events: none;
     .lt-spacer {
       display: flex;
       align-items: center;
@@ -147,7 +150,6 @@
     font-size: 12px;
     line-height: 14px;
     width: auto;
-    user-select: none;
     align-self: flex-start;
     justify-items: flex-start;
     .lt-float {
@@ -396,11 +398,6 @@
       }
     }
   }
-}
-
-.ml-list,
-.avatar-span {
-  overflow: unset !important;
 }
 
 .lt-msg-child {

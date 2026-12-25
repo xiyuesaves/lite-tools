@@ -21,7 +21,7 @@ function insertRepeatBtn(slot: SlotElement, msgRecord: any, messageEl: MessageEl
     const btn = document.createElement("span");
     const msgId = msgRecord.msgId;
     btn.classList.add("lt-repeat");
-    btn.textContent = "+1";
+    btn.dataset.content = "+1";
     btn.addEventListener("click", () => {
       const peer = {
         chatType: aioStore.value.chatType,
@@ -53,7 +53,6 @@ function insertRepeatBtn(slot: SlotElement, msgRecord: any, messageEl: MessageEl
         messageEl.querySelector(".message-content__wrapper")?.insertAdjacentElement("afterend", div);
       }
       privateSlot.querySelector(".lt-float")?.appendChild(btn);
-      // log("插入外部插槽");
       messageEl.querySelector(".content-status.no-copy")?.appendChild(privateSlot);
     }
   }

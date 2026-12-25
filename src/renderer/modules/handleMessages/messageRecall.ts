@@ -7,7 +7,7 @@ function insertRecallTag(slot: SlotElement, msgRecord: any) {
     if (slot.querySelector(".lt-recall")) return;
     const span = document.createElement("span");
     span.classList.add("lt-recall");
-    span.textContent = "已撤回";
+    span.dataset.content = "已撤回";
     span.title = `${formatChineseDate(new Date(msgRecord.msgTime * 1000))} 被 ${
       msgRecord.lt_recall.operatorRemark || msgRecord.lt_recall.operatorMemRemark || msgRecord.lt_recall.operatorNick
     } 撤回`;

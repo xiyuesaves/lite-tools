@@ -13,7 +13,7 @@ function insertTime(slot: SlotElement, msgRecord: any) {
   const time = document.createElement("span");
   time.classList.add("lt-time");
   const sendTime = getSendTime(msgRecord.msgTime * 1000);
-  time.textContent = sendTime;
+  time.dataset.content = sendTime;
   time.title = formatChineseDate(new Date(msgRecord.msgTime * 1000));
   const clone = time.cloneNode(true) as HTMLElement;
   const spacer = slot.children[0] as HTMLElement;
