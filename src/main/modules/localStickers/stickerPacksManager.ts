@@ -31,7 +31,8 @@ class StickerPacksManager {
         break;
       case "change":
         if (fileName === "sticker.json") {
-          this.syncConfig(dirPath);
+          const pack = this.stickerPacks.get(dirPath);
+          if (pack) this.syncConfig(pack);
         }
         break;
       case "unlink":
@@ -41,92 +42,50 @@ class StickerPacksManager {
   }
 
   private ensurePackExists(dirPath: string): InternalStickerPack {
-    let pack = this.stickerPacks.get(dirPath);
-    if (!pack) {
-      try {
-        // 先查找目录下是否有sticker.json配置文件
-        const configPath = path.join(dirPath, "sticker.json");
-        if (fs.existsSync(configPath)) {
-          const config = JSON.parse(fs.readFileSync(configPath, "utf-8")) as StickerConfig;
-          pack = {
-            label: config.label || this.baseName(dirPath),
-            index: config.index || 0,
-            icon: config.icon || undefined,
-            dirPath: dirPath,
-            stickerPaths: new Map<string, number | undefined>(),
-          };
-        } else {
-          pack = {
-            label: this.baseName(dirPath),
-            index: 0,
-            icon: undefined,
-            dirPath: dirPath,
-            stickerPaths: new Map<string, number | undefined>(),
-          };
-          this.writeConfig(pack.dirPath, pack);
-        }
-      } catch (err) {
-        pack = {
-          label: this.baseName(dirPath),
-          index: 0,
-          icon: undefined,
-          dirPath: dirPath,
-          stickerPaths: new Map<string, number | undefined>(),
-        };
-        this.writeConfig(pack.dirPath, pack, true);
-      }
+    const existing = this.stickerPacks.get(dirPath);
+    if (existing) return existing;
 
-      this.stickerPacks.set(dirPath, pack);
-    }
+    const pack: InternalStickerPack = {
+      dirPath,
+      label: this.baseName(dirPath),
+      index: 0,
+      stickerPaths: new Map(),
+    };
+    this.syncConfig(pack);
+    this.stickerPacks.set(dirPath, pack);
     return pack;
   }
 
-  private baseName(stickerPath: string) {
-    if (stickerPath === this.rootPath) {
-      return path.basename(stickerPath);
+  private baseName(dirPath: string) {
+    return path.relative(this.rootPath, dirPath).replace(/\\/g, "/") || path.basename(dirPath);
+  }
+
+  private readConfig(dirPath: string): Partial<StickerConfig> {
+    const configPath = path.join(dirPath, "sticker.json");
+    return fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, "utf-8")) : {};
+  }
+
+  private syncConfig(pack: InternalStickerPack) {
+    let config: Partial<StickerConfig>;
+    try {
+      config = this.readConfig(pack.dirPath);
+    } catch (err) {
+      console.error("读取贴纸包配置失败", pack.dirPath, err);
+      return;
     }
-    return stickerPath.replace(this.rootPath + "/", "");
-  }
 
-  private writeConfig(dirPath: string, pack: StickerConfig, rewrite = false) {
-    const configPath = path.join(dirPath, "sticker.json");
-    const currentConfig = rewrite
-      ? {}
-      : fs.existsSync(configPath)
-        ? JSON.parse(fs.readFileSync(configPath, "utf-8"))
-        : {};
-    fs.writeFileSync(
-      configPath,
-      JSON.stringify(
-        {
-          ...currentConfig,
-          ...{
-            label: pack.label,
-            index: pack.index,
-            icon: pack.icon,
-            url: pack.url,
-          },
-        },
-        null,
-        2,
-      ),
-    );
-  }
+    const defaultLabel = this.baseName(pack.dirPath);
+    const legacyDefault = config.autoLabel === undefined && !config.url && config.label === defaultLabel;
+    const useDefault = !config.label || config.label === config.autoLabel || legacyDefault;
+    pack.autoLabel = useDefault ? defaultLabel : null;
+    pack.label = pack.autoLabel ?? config.label ?? defaultLabel;
+    pack.index = config.index ?? 0;
+    pack.icon = config.icon;
+    pack.url = config.url;
 
-  private syncConfig(dirPath: string) {
-    const pack = this.stickerPacks.get(dirPath);
-    if (!pack) return;
-
-    const configPath = path.join(dirPath, "sticker.json");
-    if (!fs.existsSync(configPath)) return;
-
-    const config = JSON.parse(fs.readFileSync(configPath, "utf-8")) as StickerConfig;
-    this.stickerPacks.set(dirPath, {
-      ...pack,
-      label: config.label,
-      index: config.index,
-      icon: config.icon,
-    });
+    if (useDefault && (config.label !== defaultLabel || config.autoLabel !== defaultLabel)) {
+      this.savePackConfig(pack, config);
+    }
   }
 
   private addSticker(stickerPath: string, stats?: fs.Stats) {
@@ -173,9 +132,12 @@ class StickerPacksManager {
   }
 
   // 删除或重命名目录后，文件的 unlink 和界面操作都可能先于 unlinkDir 到达。
-  private savePackConfig(pack: InternalStickerPack) {
+  private savePackConfig(pack: InternalStickerPack, config?: Partial<StickerConfig>) {
     try {
-      this.writeConfig(pack.dirPath, pack);
+      const configPath = path.join(pack.dirPath, "sticker.json");
+      const currentConfig = config ?? this.readConfig(pack.dirPath);
+      const { label, autoLabel, index, icon, url } = pack;
+      fs.writeFileSync(configPath, JSON.stringify({ ...currentConfig, label, autoLabel, index, icon, url }, null, 2));
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code !== "ENOENT" && code !== "ENOTDIR") console.error("更新贴纸包配置失败", pack.dirPath, err);
@@ -222,6 +184,7 @@ class StickerPacksManager {
       const pack = this.stickerPacks.get(packPath);
       if (!pack) return;
       (pack as any)[key] = value;
+      if (key === "label") pack.autoLabel = null;
       this.savePackConfig(pack);
     }
   }

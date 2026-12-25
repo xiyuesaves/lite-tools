@@ -9,15 +9,13 @@ type Stickers = Sticker[];
 
 type StickerConfig = {
   label: string;
+  autoLabel?: string | null;
   index: number;
   icon?: string;
   url?: string;
 };
 
-type InternalStickerPack = {
-  label: string;
-  index: number;
-  icon?: string;
+type InternalStickerPack = StickerConfig & {
   dirPath: string;
   stickerPaths: Map<string, number | undefined>;
 };
