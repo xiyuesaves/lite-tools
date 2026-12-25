@@ -107,9 +107,6 @@ class LocalStickers {
     const isStale = () => version !== this.listenerVersion;
     if (isStale()) return;
 
-    // 更新 rootPath
-    stickerPacksManager.rootPath = targetPath;
-
     if (!targetPath) {
       this.stickerStore = this.createStickerStoreResult("failed", "请选择目录");
       this.broadcastStickerStoreUpdated();

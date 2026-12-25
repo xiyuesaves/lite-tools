@@ -8,10 +8,6 @@ const SUPPORTED_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp"])
 class StickerPacksManager {
   private stickerPacks: Map<string, InternalStickerPack> = new Map();
 
-  public rootPath!: string;
-
-  constructor() {}
-
   public onEvent(eventName: string, inputPath: string, stats?: fs.Stats) {
     const filePath = inputPath.replace(/\\/g, "/");
     const fileName = path.basename(filePath);
@@ -47,17 +43,13 @@ class StickerPacksManager {
 
     const pack: InternalStickerPack = {
       dirPath,
-      label: this.baseName(dirPath),
+      label: path.basename(dirPath),
       index: 0,
       stickerPaths: new Map(),
     };
     this.syncConfig(pack);
     this.stickerPacks.set(dirPath, pack);
     return pack;
-  }
-
-  private baseName(dirPath: string) {
-    return path.relative(this.rootPath, dirPath).replace(/\\/g, "/") || path.basename(dirPath);
   }
 
   private readConfig(dirPath: string): Partial<StickerConfig> {
@@ -74,9 +66,8 @@ class StickerPacksManager {
       return;
     }
 
-    const defaultLabel = this.baseName(pack.dirPath);
-    const legacyDefault = config.autoLabel === undefined && !config.url && config.label === defaultLabel;
-    const useDefault = !config.label || config.label === config.autoLabel || legacyDefault;
+    const defaultLabel = path.basename(pack.dirPath);
+    const useDefault = !config.label || config.label === config.autoLabel;
     pack.autoLabel = useDefault ? defaultLabel : null;
     pack.label = pack.autoLabel ?? config.label ?? defaultLabel;
     pack.index = config.index ?? 0;
