@@ -35,7 +35,7 @@ class StickerPacksManager {
         }
         break;
       case "unlink":
-        this.deleteSticker(filePath);
+        this.removeFromPack(filePath);
         break;
     }
   }
@@ -137,34 +137,48 @@ class StickerPacksManager {
     }
   }
 
-  private deleteSticker(stickerPath: string) {
-    const dirPath = path.dirname(stickerPath);
-    const pack = this.stickerPacks.get(dirPath);
-    if (!pack) return;
-
-    const hasSticker = pack.stickerPaths.has(stickerPath);
-
+  // 只有用户主动删除时才删除文件，延迟的 unlink 事件可能指向已重建的同名文件。
+  public deleteSticker(inputPath: string) {
+    const stickerPath = inputPath.replace(/\\/g, "/");
+    if (!this.stickerPacks.get(path.dirname(stickerPath))?.stickerPaths.has(stickerPath)) return false;
     try {
-      if (fs.existsSync(stickerPath)) {
-        fs.unlinkSync(stickerPath);
+      fs.unlinkSync(stickerPath);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+        console.error("删除贴纸失败", stickerPath, err);
+        return false;
       }
-    } catch (err) {}
+    }
+    this.removeFromPack(stickerPath);
+    return true;
+  }
 
-    if (!hasSticker) return;
-
-    pack.stickerPaths.delete(stickerPath);
+  private removeFromPack(stickerPath: string) {
+    const pack = this.stickerPacks.get(path.dirname(stickerPath));
+    if (!pack?.stickerPaths.delete(stickerPath)) return;
 
     const baseName = path.basename(stickerPath);
     if (pack.stickerPaths.size === 0) {
       // 贴纸包如果删空了，则清空icon
-      if (pack.icon !== undefined) {
-        pack.icon = undefined;
-        this.writeConfig(pack.dirPath, pack);
-      }
+      if (pack.icon === undefined) return;
+      pack.icon = undefined;
     } else if (pack.icon === baseName) {
       // 贴纸没删空，且被删除的刚好是作为封面的贴纸，顺位继承下一个
       pack.icon = path.basename(pack.stickerPaths.keys().next().value!);
+    } else {
+      return;
+    }
+
+    this.savePackConfig(pack);
+  }
+
+  // 删除或重命名目录后，文件的 unlink 和界面操作都可能先于 unlinkDir 到达。
+  private savePackConfig(pack: InternalStickerPack) {
+    try {
       this.writeConfig(pack.dirPath, pack);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") console.error("更新贴纸包配置失败", pack.dirPath, err);
     }
   }
 
@@ -208,7 +222,7 @@ class StickerPacksManager {
       const pack = this.stickerPacks.get(packPath);
       if (!pack) return;
       (pack as any)[key] = value;
-      this.writeConfig(pack.dirPath, pack);
+      this.savePackConfig(pack);
     }
   }
 

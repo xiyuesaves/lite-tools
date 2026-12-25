@@ -31,6 +31,16 @@ class RecentStickersManager {
     fs.writeFileSync(path, JSON.stringify(stickers, null, 2), "utf-8");
   }
 
+  private saveRecentStickers() {
+    try {
+      this.writeConfig(this.recentStickersPath, this.recentStickers.stickers);
+    } catch (err) {
+      // 根目录可能已经移走，此时只更新内存中的常用贴纸。
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") console.error("保存常用贴纸失败", this.recentStickersPath, err);
+    }
+  }
+
   public setRootPath(rootPath: string) {
     this.recentStickersPath = path.join(rootPath, "recentStickers.json");
     this.ensureConfigExists();
@@ -46,7 +56,7 @@ class RecentStickersManager {
     const maxStickers =
       configManager.value.localStickers.stickersPerRow * configManager.value.localStickers.recentStickers.limit;
     this.recentStickers.stickers = this.recentStickers.stickers.slice(0, maxStickers);
-    this.writeConfig(this.recentStickersPath, this.recentStickers.stickers);
+    this.saveRecentStickers();
   }
 
   public deleteSticker(inputPath: Path) {
@@ -54,7 +64,7 @@ class RecentStickersManager {
     const index = this.recentStickers.stickers.findIndex((item) => item.path === stickerPath);
     if (index > -1) {
       this.recentStickers.stickers.splice(index, 1);
-      this.writeConfig(this.recentStickersPath, this.recentStickers.stickers);
+      this.saveRecentStickers();
     }
     if (this.recentStickers.icon === stickerPath && this.recentStickers.stickers.length) {
       this.recentStickers.icon = this.recentStickers.stickers[0].path;
