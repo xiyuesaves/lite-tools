@@ -72,14 +72,13 @@ export class StickerContainer extends LitElement {
         transform: translateX(-50%);
         clip-path: inset(60% 60% 0 60% round 6px);
       }
-      &::after {
+      &.show.hover::after {
         content: "";
-        display: block;
-        width: 100%;
-        height: 10px;
         position: absolute;
-        left: 0;
-        bottom: -10px;
+        inset-inline: var(--shadow-offset);
+        bottom: calc(var(--shadow-offset) - var(--offset-y));
+        height: var(--offset-y);
+        pointer-events: auto;
       }
       &.show {
         opacity: 1;
@@ -104,8 +103,7 @@ export class StickerContainer extends LitElement {
   @state()
   private showPanel = false;
 
-  @state()
-  private mouseEnterInIcon = false;
+  private pointerInside = false;
 
   @state()
   private ignoreClick = false;
@@ -134,7 +132,7 @@ export class StickerContainer extends LitElement {
 
   private activeStickerItem?: StickerItem;
 
-  private activeStickerPackLabel?: StickerPackLabel;
+  private editingLabel?: StickerPackLabel;
 
   @state()
   private previewStickerPath?: string;
@@ -204,8 +202,12 @@ export class StickerContainer extends LitElement {
         {
           label: "重命名",
           callback: async () => {
+            this.editingLabel = stickerPackLabel;
             this.closeContextMenu();
-            const newLabel = await stickerPackLabel.enterEditMode();
+            const newLabel = await stickerPackLabel.enterEditMode().finally(() => {
+              this.editingLabel = undefined;
+              this.hidePanelIfOutside();
+            });
             if (newLabel) {
               const stickerPack = path.find((item) => item instanceof StickerPack)!;
               stickerPack.stickerPack = {
@@ -291,14 +293,13 @@ export class StickerContainer extends LitElement {
   };
 
   private closeContextMenu = () => {
+    if (!this.contextMenu.show) return;
     this.contextMenu.show = false;
     if (this.activeStickerItem) {
       this.activeStickerItem.active = false;
       this.activeStickerItem = undefined;
     }
-    if (this.activeStickerPackLabel) {
-      this.activeStickerPackLabel = undefined;
-    }
+    this.hidePanelIfOutside();
   };
 
   private showPanelHandler = (e: MouseEvent) => {
@@ -306,26 +307,22 @@ export class StickerContainer extends LitElement {
     this.iconRect = this.stickerIcon.getBoundingClientRect();
   };
 
-  private mouseEnterHandler = (e: MouseEvent) => {
-    const localStickers = configStore.value.localStickers;
-    if (localStickers.hoverShow) {
-      this.mouseEnterInIcon = true;
-      this.showPanel = true;
-      this.iconRect = this.stickerIcon.getBoundingClientRect();
-      log(e.target, this.iconRect);
-    }
+  private mouseEnterHandler = () => {
+    this.pointerInside = true;
+    if (!configStore.value.localStickers.hoverShow) return;
+    this.iconRect = this.stickerIcon.getBoundingClientRect();
+    this.showPanel = true;
   };
 
-  private mouseLeaveHandler = (e: MouseEvent) => {
-    const localStickers = configStore.value.localStickers;
-    if (localStickers.hoverShow) {
-      this.mouseEnterInIcon = false;
-      setTimeout(() => {
-        if (this.mouseEnterInIcon) return;
-        this.showPanel = false;
-      }, 100);
-    }
+  private mouseLeaveHandler = () => {
+    this.pointerInside = false;
+    this.hidePanelIfOutside();
   };
+
+  private hidePanelIfOutside() {
+    if (this.pointerInside || this.contextMenu.show || this.editingLabel?.isConnected) return;
+    if (configStore.value.localStickers.hoverShow) this.showPanel = false;
+  }
 
   protected async firstUpdated(): Promise<void> {
     await configStore.ready;
@@ -348,6 +345,8 @@ export class StickerContainer extends LitElement {
     );
     this.contextMenu.addEventListener("lt-context-menu-cancel", this.closeContextMenu);
 
+    this.addEventListener("mouseenter", this.mouseEnterHandler);
+    this.addEventListener("mouseleave", this.mouseLeaveHandler);
     document.addEventListener("mousedown", this.handleMouseDown);
     document.addEventListener("mouseup", this.handleMouseUp);
     document.addEventListener("mousemove", this.handleMouseMove);
@@ -363,6 +362,8 @@ export class StickerContainer extends LitElement {
 
     this.contextMenu.removeEventListener("lt-context-menu-cancel", this.closeContextMenu);
 
+    this.removeEventListener("mouseenter", this.mouseEnterHandler);
+    this.removeEventListener("mouseleave", this.mouseLeaveHandler);
     document.removeEventListener("mousedown", this.handleMouseDown);
     document.removeEventListener("mouseup", this.handleMouseUp);
     document.removeEventListener("mousemove", this.handleMouseMove);
@@ -387,10 +388,8 @@ export class StickerContainer extends LitElement {
               maxHeight: `min(100vh, ${this.panelHeight}px)`,
               "--icon-to-bottom-dist": `${window.innerHeight - (this.iconRect?.top || 0)}px`,
             })}
-            class="lt-sticker-panel-container ${configStore.value.localStickers.iconOnLeft ? "left" : ""} ${this
-              .showPanel
-              ? "show"
-              : ""}"
+            class="lt-sticker-panel-container ${this.config.localStickers.iconOnLeft ? "left" : ""}
+              ${this.config.localStickers.hoverShow ? "hover" : ""} ${this.showPanel ? "show" : ""}"
           >
             <lt-sticker-panel
               .panelWidth="${this.panelWidth}"
@@ -398,19 +397,11 @@ export class StickerContainer extends LitElement {
               .stickersPerRow="${this.stickersPerRow}"
               .stickerStore="${this.stickerStore as any}"
               .showPanel="${this.showPanel}"
-              @mouseenter="${this.mouseEnterHandler}"
-              @mouseleave="${this.mouseLeaveHandler}"
             ></lt-sticker-panel>
           </div>`
         : ""}
 
-      <lt-sticker-icon
-        .showPanel="${this.showPanel}"
-        @mouseenter="${this.mouseEnterHandler}"
-        @mouseleave="${this.mouseLeaveHandler}"
-        @click="${this.showPanelHandler}"
-      >
-      </lt-sticker-icon>
+      <lt-sticker-icon .showPanel="${this.showPanel}" @click="${this.showPanelHandler}"></lt-sticker-icon>
     `;
   }
 }
