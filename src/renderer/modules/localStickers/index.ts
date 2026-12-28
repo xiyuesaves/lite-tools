@@ -97,11 +97,7 @@ async function setupLocalStickers() {
       stickerContainer.stickerStore.status === "success" &&
       component?.props?.icon === "expression_add"
     ) {
-      addToLocalStickerContextMenu.item = buildStickerMenu(
-        stickerContainer.stickerStore.stickerPacks,
-        picPath,
-        () => rawContextMenu,
-      );
+      addToLocalStickerContextMenu.item = buildStickerMenu(stickerContainer.stickerStore.stickerPacks, picPath);
 
       setTimeout(() => {
         rawContextMenu = component.vnode.el.closest(".q-context-menu");
@@ -224,7 +220,7 @@ function getCustomSummary(path: string): string {
   return "";
 }
 
-function buildStickerMenu(packs: StickerPackType[], sourceFilePath: string, getRawContextMenu: any): ContextMenuType {
+function buildStickerMenu(packs: StickerPackType[], sourceFilePath: string): ContextMenuType {
   // 内部使用的临时类型，多了一个 path 用于构建树时去重和查找
   type TempMenuNode = ContextMenuType & { path: string };
   const treeChildren: TempMenuNode[] = [];
@@ -293,7 +289,7 @@ function buildStickerMenu(packs: StickerPackType[], sourceFilePath: string, getR
             } else {
               toastManager.show(`添加失败：${result.error}`, "error", 3000);
             }
-            getRawContextMenu()?.remove();
+            document.body.click();
           };
         }
 
@@ -314,7 +310,7 @@ function buildStickerMenu(packs: StickerPackType[], sourceFilePath: string, getR
           } else {
             toastManager.show(`添加失败：${result.error}`, "error", 3000);
           }
-          getRawContextMenu()?.remove();
+          document.body.click();
         };
       }
 
