@@ -166,13 +166,14 @@
     &:has(+ .sub-item) {
       padding-bottom: 0;
     }
-    &.sub-item {
-      margin-left: 2em;
-    }
     & > *:last-child {
       flex-shrink: 0;
       margin-left: 4px;
     }
+  }
+  .vertical-list-item.sub-item,
+  .wrap.sub-item {
+    margin-left: 2em;
   }
 
   .custom-text-color {
@@ -499,6 +500,9 @@
     .wrap {
       padding: 0;
       margin-bottom: 0;
+      &.sub-item {
+        width: auto;
+      }
       .title {
         padding-right: 8px;
       }
@@ -570,7 +574,6 @@
       border-color: color(from var(--overlay_active) srgb r g b / 0.2) !important;
     }
   }
-
 
   // 纵向列表条目
   .vertical-list-item {
