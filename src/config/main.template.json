@@ -85,6 +85,13 @@
       "users": "",
       "includeSticker": false,
       "allUsers": false
+    },
+    "openGraphScraper": {
+      "enabled": false,
+      "useProxy": false,
+      "userAgent": "TelegramBot (like TwitterBot)",
+      "useFxEmbed": true,
+      "largePic": false
     }
   },
   "sideBar": {

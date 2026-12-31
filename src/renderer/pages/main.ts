@@ -99,6 +99,7 @@ function updateInterface(config: Config) {
     .querySelector<HTMLElement>(".window-control-area .narrow-toggler")
     ?.style.setProperty("display", config.interface.hiddenClassicBtn ? "none" : "flex");
   document.body.classList.toggle("lt-remove-vip-color", config.interface.removeVipColor);
+  document.body.classList.toggle("link-info-large-pic", config.message.openGraphScraper.largePic);
   const controlAreaWidth = document.querySelector<HTMLElement>(".window-control-area")?.offsetWidth;
   if (controlAreaWidth) {
     document

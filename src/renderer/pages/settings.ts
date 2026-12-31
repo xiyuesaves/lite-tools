@@ -66,7 +66,7 @@ async function initSettings(view: HTMLDivElement, config: Config) {
   // 初始化tg贴纸下载
   initTgStickerDownload(view, config);
   // 初始化代理设置
-  initProxy(view, config);
+  initProxy(view);
   // 初始化链接
   initLink(view, config);
   // 初始化本地贴纸排序
@@ -320,10 +320,9 @@ function initLink(view: HTMLDivElement, config: Config) {
 }
 
 // 初始化代理设置
-function initProxy(view: HTMLDivElement, config: Config) {
-  const btn = view.querySelector<HTMLButtonElement>(".check-proxy-btn");
-  btn?.addEventListener("click", () => {
-    lite_tools.checkProxy();
+function initProxy(view: HTMLDivElement) {
+  view.querySelectorAll<HTMLButtonElement>(".check-proxy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => lite_tools.checkProxy());
   });
 }
 

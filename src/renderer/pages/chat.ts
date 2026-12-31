@@ -41,6 +41,7 @@ async function setupChatPage() {
 
 function updateInterface(config: Config) {
   document.body.classList.toggle("lt-remove-vip-color", config.interface.removeVipColor);
+  document.body.classList.toggle("link-info-large-pic", config.message.openGraphScraper.largePic);
 }
 
 function setupGoBackMainList() {

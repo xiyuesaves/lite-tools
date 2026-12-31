@@ -274,6 +274,94 @@
           <span class="q-switch__handle"></span>
         </div>
       </li>
+      <hr class="horizontal-dividing-line" />
+      <li class="vertical-list-item">
+        <div>
+          <h2>链接预览增强</h2>
+          <span class="secondary-text">替换自带链接预览功能，支持更多域名</span>
+        </div>
+        <div class="q-switch" data-config="message.openGraphScraper.enabled">
+          <span class="q-switch__handle"></span>
+        </div>
+      </li>
+      <hr class="horizontal-dividing-line" />
+      <div class="wrap link-preview-settings sub-item">
+        <div class="vertical-list-item title">
+          <h2>进阶设置</h2>
+          <svg class="icon is-fold" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 8L12 17L3 8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <ul class="hidden">
+          <hr class="horizontal-dividing-line" />
+          <li class="vertical-list-item">
+            <div>
+              <h2>放大预览图</h2>
+              <span class="secondary-text">优化预览卡片样式</span>
+            </div>
+            <div class="q-switch" data-config="message.openGraphScraper.largePic">
+              <span class="q-switch__handle"></span>
+            </div>
+          </li>
+          <hr class="horizontal-dividing-line" />
+          <li class="vertical-list-item">
+            <div>
+              <h2>启用代理</h2>
+              <span class="secondary-text">代理不可用时将跳过抓取</span>
+            </div>
+            <div class="q-switch" data-config="message.openGraphScraper.useProxy">
+              <span class="q-switch__handle"></span>
+            </div>
+          </li>
+          <hr class="horizontal-dividing-line" />
+          <li class="vertical-list-item">
+            <div>
+              <h2>代理地址</h2>
+              <span class="secondary-text">仅支持 HTTP 代理，多处共用</span>
+            </div>
+          </li>
+          <li class="select-path vertical-list-item">
+            <input
+              placeholder="http://127.0.0.1:7890"
+              class="input-text text_color"
+              type="text"
+              spellcheck="false"
+              data-config="global.httpProxy"
+            />
+            <div class="ops-btns">
+              <button class="q-button q-button--small q-button--secondary check-proxy-btn">检测</button>
+            </div>
+          </li>
+          <hr class="horizontal-dividing-line" />
+          <li class="vertical-list-item">
+            <div>
+              <h2>请求 UA（User-Agent）</h2>
+              <span class="secondary-text">直连和代理抓取共用此设置，留空使用当前客户端UA</span>
+            </div>
+          </li>
+          <li class="select-path vertical-list-item">
+            <input
+              placeholder="TelegramBot (like TwitterBot)"
+              class="input-text text_color"
+              type="text"
+              spellcheck="false"
+              data-config="message.openGraphScraper.userAgent"
+            />
+          </li>
+          <hr class="horizontal-dividing-line" />
+          <li class="vertical-list-item">
+            <div>
+              <h2>使用 FxEmbed</h2>
+              <span class="secondary-text">
+                通过 <span class="link" data-href="https://fxembed.com/">FxEmbed</span> 获取 X、Twitter 和 Bluesky 预览
+              </span>
+            </div>
+            <div class="q-switch" data-config="message.openGraphScraper.useFxEmbed">
+              <span class="q-switch__handle"></span>
+            </div>
+          </li>
+        </ul>
+      </div>
     </ul>
   </div>
   <!-- 阻止撤回 -->
@@ -646,7 +734,7 @@
           <li class="vertical-list-item">
             <div>
               <h2>代理地址</h2>
-              <span class="secondary-text">仅支持http</span>
+              <span class="secondary-text">仅支持 HTTP 代理，多处共用</span>
             </div>
           </li>
           <li class="select-path vertical-list-item">

@@ -1,12 +1,12 @@
 import { configManager } from "@/main/modules/configManager";
 import { checkChatType } from "@/common/checkChatType";
-import { findEvent } from "@/main/utils/findEvent";
 import { createLogger } from "@/main/utils/createLogger";
 
 import { deleteBubbleSkin } from "./deleteBubbleSkin";
 import { convertMiniArkToWebArk } from "./convertMiniArkToWebArk";
 import { convertMarketFaceToPic } from "./convertMarketFaceToPic";
 import { interceptMessageRecalls } from "./antiRecall";
+import { openGraphScraper } from "./openGraphScraper";
 
 const log = createLogger("messageRecordInterceptor");
 
@@ -31,6 +31,8 @@ const processors: MessageProcessor[] = [
   { name: "删除气泡皮肤", enabled: (config) => config.interface.deleteBubbleSkin, handle: deleteBubbleSkin },
   { name: "替换小程序卡片", enabled: (config) => config.message.miniArkToWebArk, handle: convertMiniArkToWebArk },
   { name: "转换表情类型", enabled: (config) => config.message.marketFaceToPicElement, handle: convertMarketFaceToPic },
+  // 在原地修改完成后生成预览，避免防撤回模块缓存临时加载状态。
+  { name: "链接预览", enabled: (config) => config.message.openGraphScraper.enabled, handle: openGraphScraper },
 ];
 
 function handleRecvMessages(...args: any[]): InterceptResult | void {
@@ -39,22 +41,16 @@ function handleRecvMessages(...args: any[]): InterceptResult | void {
     const webContentId = parseInt(channel.split("RM_IPCFROM_MAIN")[1]) || 2;
     const data = args[2];
     let result: InterceptResult | undefined;
-    if (checkChatType(data?.msgList?.[0])) {
-      result = processMessages({ key: "msgList", data }, webContentId, args);
-      if (result?.action === "block") return result;
-    }
-    const onRecvMsg = findEvent(args, [
-      "nodeIKernelMsgListener/onRecvMsg",
-      "nodeIKernelMsgListener/onRecvActiveMsg",
-      "nodeIKernelMsgListener/onMsgInfoListUpdate",
-      "nodeIKernelMsgListener/onActiveMsgInfoUpdate",
-    ]);
-    if (onRecvMsg && checkChatType(data?.payload?.msgList?.[0])) {
-      return processMessages({ key: "msgList", data: data.payload }, webContentId, args) ?? result;
-    }
-    const onAddSendMsg = findEvent(args, "nodeIKernelMsgListener/onAddSendMsg");
-    if (onAddSendMsg && checkChatType(data?.payload?.msgRecord)) {
-      return processMessages({ key: "msgRecord", data: data.payload }, webContentId, args) ?? result;
+    // 按数据结构处理历史记录、收发消息和后续更新，不依赖事件名。
+    for (const source of [data, data?.payload]) {
+      if (Array.isArray(source?.msgList) && source.msgList.some(checkChatType)) {
+        result = processMessages({ key: "msgList", data: source }, webContentId, args) ?? result;
+        if (result?.action === "block") return result;
+      }
+      if (checkChatType(source?.msgRecord)) {
+        result = processMessages({ key: "msgRecord", data: source }, webContentId, args) ?? result;
+        if (result?.action === "block") return result;
+      }
     }
     return result;
   } catch (err) {
