@@ -29,7 +29,7 @@
     "check:types": "tsc --build --emitDeclarationOnly"
   },
   "keywords": [],
-  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@qwqnt/types": "git+https://github.com/qwqnt-community/types.git",
     "@types/adm-zip": "^0.5.7",
@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "lit": "^3.3.2",
+    "open-graph-scraper": "^6.14.2",
     "undici": "^7.24.5"
   }
 }
