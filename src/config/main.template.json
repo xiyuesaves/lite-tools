@@ -90,7 +90,8 @@
       "enabled": false,
       "useProxy": false,
       "userAgent": "TelegramBot (like TwitterBot)",
-      "useFxEmbed": true
+      "useFxEmbed": true,
+      "largePic": false
     }
   },
   "sideBar": {

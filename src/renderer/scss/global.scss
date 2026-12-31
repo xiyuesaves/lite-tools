@@ -437,3 +437,37 @@
     position: relative;
   }
 }
+
+// 链接预览
+.link-info-large-pic {
+  .message-content__wrapper:has(.link-info__icon) {
+    max-width: 430px;
+    &:has(.link-info__icon[style*='url("")']) {
+      max-width: unset;
+    }
+  }
+  .link-info {
+    .link-info__area {
+      .link-info__placeholder {
+        display: none;
+      }
+      .link-info__content {
+        position: relative;
+        .link-info__bottom {
+          display: block;
+          .link-info__icon {
+            &[style*='url("")'] {
+              display: none;
+            }
+            margin: 8px 0 0 0;
+            height: unset;
+            width: 100%;
+            aspect-ratio: 2 / 1;
+            object-fit: cover;
+            display: block;
+          }
+        }
+      }
+    }
+  }
+}
