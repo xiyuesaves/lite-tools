@@ -85,6 +85,9 @@
       "users": "",
       "includeSticker": false,
       "allUsers": false
+    },
+    "openGraphScraper": {
+      "enabled": false
     }
   },
   "sideBar": {
