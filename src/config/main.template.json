@@ -89,7 +89,8 @@
     "openGraphScraper": {
       "enabled": false,
       "useProxy": false,
-      "userAgent": "TelegramBot (like TwitterBot)"
+      "userAgent": "TelegramBot (like TwitterBot)",
+      "useFxEmbed": true
     }
   },
   "sideBar": {

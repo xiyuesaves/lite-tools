@@ -2,7 +2,7 @@ import { webContents } from "electron";
 import ogs from "open-graph-scraper";
 import { configManager } from "@/main/modules/configManager";
 import { createLogger } from "@/main/utils/createLogger";
-import { fetchPage, parsePageUrl, resolveUserAgent } from "./fetchPage";
+import { fetchPage, getFxEmbedUrl, parsePageUrl, resolveUserAgent } from "./fetchPage";
 import type { MessageProcessResult } from "./index";
 
 export type OGData = Readonly<{
@@ -221,14 +221,22 @@ async function requestPreview(url: URL, useProxy: boolean, signal: AbortSignal, 
 }
 
 async function loadPreview(url: URL, controller: AbortController) {
-  const { useProxy, userAgent: configuredUA } = configManager.value.message.openGraphScraper;
+  const { useProxy, userAgent: configuredUA, useFxEmbed } = configManager.value.message.openGraphScraper;
   const userAgent = resolveUserAgent(configuredUA);
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]);
   const started = Date.now();
   const cacheKey = url.href;
   const source = { host: url.hostname, url: url.href, cacheKey, useProxy };
-  log("开始抓取", { ...source, userAgent, running: running.size, queued: queue.size });
-  const result = await requestPreview(url, useProxy, signal, userAgent);
+  // 只替换抓取目标。消息、缓存和等待队列始终使用原始 URL，重定向不再套用转换规则。
+  const fxUrl = useFxEmbed ? getFxEmbedUrl(url) : undefined;
+  log("开始抓取", { ...source, requestUrl: fxUrl?.href ?? cacheKey, userAgent, running: running.size, queued: queue.size });
+  // 为原站回退预留时间，两个请求共用总超时和取消信号。
+  const firstSignal = fxUrl ? AbortSignal.any([signal, AbortSignal.timeout(6_000)]) : signal;
+  let result = await requestPreview(fxUrl ?? url, useProxy, firstSignal, userAgent);
+  if (fxUrl && !result.data && !signal.aborted && result.finalUrl !== cacheKey) {
+    log("FxEmbed 未获取到预览，尝试原站", { ...source, requestUrl: fxUrl.href, reason: result.failureReason });
+    result = await requestPreview(url, useProxy, signal, userAgent);
+  }
   if (controller.signal.aborted || running.get(cacheKey) !== controller) {
     log("抓取已取消", { ...source, elapsedMs: Date.now() - started });
     return;

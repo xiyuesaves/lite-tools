@@ -16,6 +16,27 @@ export function resolveUserAgent(value: string) {
   return /^[\x20-\x7e]+$/.test(ua) ? ua : defaultUserAgent;
 }
 
+// https://docs.fxembed.com/guide/getting-started/ 只转换支持的页面，不转发分享参数。
+const twitterPost = /^\/(?:(?:\w+|i\/web)\/)?(?:status(?:es)?|article)\/\d+(?:\/(?:photos?|videos?)\/[1-9]\d*)?\/?$/;
+const twitterProfile = /^\/\w{1,15}\/?$/;
+const twitterPages = new Set([
+  "home", "explore", "search", "notifications", "messages", "chat", "login", "logout", "signup", "settings",
+  "compose", "intent", "share", "hashtag", "i", "tos", "privacy", "about", "help", "jobs", "download", "premium",
+]);
+const blueskyPost = /^\/profile\/[\w.:%-]+\/post\/[\w.-]+(?:\/photo\/[1-9]\d*)?\/?$/;
+
+export function getFxEmbedUrl(url: URL): URL | undefined {
+  if (url.port) return;
+  const host = url.hostname.replace(/\.$/, "").replace(/^(?:www|mobile|m)\./, "");
+  const path = url.pathname;
+  if (host === "bsky.app" && blueskyPost.test(path)) return new URL(path, "https://fxbsky.app");
+  if (host !== "x.com" && host !== "twitter.com") return;
+  const isProfile = twitterProfile.test(path) && !twitterPages.has(path.split("/")[1].toLowerCase());
+  if (isProfile || twitterPost.test(path)) {
+    return new URL(path, host === "x.com" ? "https://fixupx.com" : "https://fxtwitter.com");
+  }
+}
+
 // 仅允许公网地址。直连时在建立连接的 lookup 中检查实际使用的地址，避免二次解析。
 const reserved = new BlockList();
 for (const range of [
