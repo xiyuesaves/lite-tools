@@ -87,7 +87,9 @@
       "allUsers": false
     },
     "openGraphScraper": {
-      "enabled": false
+      "enabled": false,
+      "useProxy": false,
+      "userAgent": "TelegramBot (like TwitterBot)"
     }
   },
   "sideBar": {
